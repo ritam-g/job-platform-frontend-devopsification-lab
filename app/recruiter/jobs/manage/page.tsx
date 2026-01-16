@@ -245,7 +245,7 @@ export default function ManageJobsPage() {
                     </Link>
 
                     <Link
-                      href={`/jobs/${job.id}/applicants`}
+                      href={`/recruiter/jobs/${job.id}/applications`}
                       className="px-3 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 font-medium flex items-center gap-2"
                     >
                       <span className="hidden md:block">Applicants</span>

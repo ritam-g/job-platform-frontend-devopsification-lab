@@ -44,7 +44,7 @@ export default function CandidateApplicationsPage() {
       setLoading(true);
 
       const res = await apiFetch(
-        `/application/candidate/${user?.id}?page=${page}&limit=6`,
+        `application/candidate/${user?._id}?page=${page}&limit=6`,
         { method: "GET" }
       );
       const data = await res.json();
@@ -59,8 +59,10 @@ export default function CandidateApplicationsPage() {
   };
 
   useEffect(() => {
+    if (!user?._id) return;
+
     fetchApplications();
-  }, [page]);
+  }, [page, user?._id]);
 
   // FILTER LOGIC
   useEffect(() => {

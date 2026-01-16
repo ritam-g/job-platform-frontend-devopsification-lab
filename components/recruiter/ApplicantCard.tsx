@@ -6,6 +6,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 
 export default function ApplicantCard({ application, onStatusChange }: any) {
+  console.log("application: ", application)
   const router = useRouter();
   const user = useSelector((state: RootState) => state.auth.user);
 
@@ -15,7 +16,7 @@ export default function ApplicantCard({ application, onStatusChange }: any) {
     ? `${profile.firstName} ${profile.lastName}`
     : "Unknown Candidate";
 
-  const email = user?.email || "Unknown Email";
+  const email = application?.candidate?.email || "Unknown Email";
 
   const statusColor = (status: string) => {
     switch (status) {
@@ -72,7 +73,7 @@ export default function ApplicantCard({ application, onStatusChange }: any) {
             onClick={() =>
               router.push(`/recruiter/candidates/${application.candidateId}`)
             }
-            className="px-3 py-1 text-xs rounded-md border bg-gray-100 hover:bg-gray-200"
+            className="px-4 py-2 text-sm rounded-lg border border-gray-300 bg-white text-black font-medium hover:bg-gray-100 cursor-pointer transition"
           >
             View Profile
           </button>
@@ -83,23 +84,16 @@ export default function ApplicantCard({ application, onStatusChange }: any) {
       <div className="flex flex-wrap gap-2 mt-4">
         <button
           onClick={() => onStatusChange(application.id, "shortlisted")}
-          className="px-3 py-1 text-xs bg-yellow-100 text-yellow-700 rounded hover:bg-yellow-200 transition"
+          className="px-4 py-2 text-sm bg-yellow-100 text-yellow-700 rounded-lg hover:bg-yellow-200 cursor-pointer transition"
         >
           Shortlist
         </button>
 
         <button
           onClick={() => onStatusChange(application.id, "rejected")}
-          className="px-3 py-1 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200 transition"
+          className="px-4 py-2 text-sm bg-red-100 text-red-700 rounded-lg hover:bg-red-200 cursor-pointer transition"
         >
           Reject
-        </button>
-
-        <button
-          onClick={() => onStatusChange(application.id, "hired")}
-          className="px-3 py-1 text-xs bg-green-100 text-green-700 rounded hover:bg-green-200 transition"
-        >
-          Hire
         </button>
 
         <button
@@ -108,7 +102,7 @@ export default function ApplicantCard({ application, onStatusChange }: any) {
               `/recruiter/interviews/schedule?candidateId=${application.candidateId}&jobId=${application.jobId}&applicationId=${application.id}`
             )
           }
-          className="px-3 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition"
+          className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 cursor-pointer transition font-medium"
         >
           Schedule Interview
         </button>
