@@ -99,7 +99,7 @@ export default function ApplicantCard({ application, onStatusChange }: any) {
         <button
           onClick={() =>
             router.push(
-              `/recruiter/interviews/schedule?candidateId=${application.candidateId}&jobId=${application.jobId}&applicationId=${application.id}`
+              `/recruiter/interview/schedule?candidateId=${application.candidateId}&jobId=${application.jobId}&applicationId=${application.id}`
             )
           }
           className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 cursor-pointer transition font-medium"

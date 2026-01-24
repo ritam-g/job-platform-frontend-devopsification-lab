@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import DashboardCard from "./DashboardCard";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
-import { FiBriefcase, FiCalendar, FiUsers } from "react-icons/fi";
+import { FiBriefcase, FiCalendar } from "react-icons/fi";
 
-export default function RecruiterStatsGrid({applicants}: {applicants: number}) {
+export default function RecruiterStatsGrid() {
   const router = useRouter();
 
   const jobs = useSelector((state: RootState) => state.jobs.activeJobs.length);
@@ -30,13 +30,6 @@ export default function RecruiterStatsGrid({applicants}: {applicants: number}) {
         onClick={() => router.push("/recruiter/interviews")}
       />
 
-      <DashboardCard
-        title="Total Applicants"
-        value={applicants}
-        icon={<FiUsers />}
-        buttonLabel="View Applicants"
-        onClick={() => router.push("/recruiter/applicants")}
-      />
     </div>
   );
 }

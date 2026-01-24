@@ -105,14 +105,14 @@ export default function SavedJobsPage() {
                 <div className="mt-5 flex gap-3">
                   <button
                     onClick={() => router.push(`/jobs/${job.id}`)}
-                    className="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition"
+                    className="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition cursor-pointer"
                   >
                     View Details
                   </button>
 
                   <button
                     onClick={() => handleRemove(job.id)}
-                    className="w-12 flex items-center justify-center bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition"
+                    className="w-12 flex items-center justify-center bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition cursor-pointer"
                     title="Remove from saved"
                   >
                     <FiTrash2 size={20} />
@@ -128,7 +128,7 @@ export default function SavedJobsPage() {
             <button
               disabled={page === 1}
               onClick={() => setPage(page - 1)}
-              className="px-5 py-2 bg-white border border-gray-300 rounded-lg shadow hover:bg-gray-100 disabled:opacity-50"
+              className="px-5 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg shadow hover:bg-gray-100 disabled:opacity-50 cursor-pointer"
             >
               Previous
             </button>
@@ -140,7 +140,7 @@ export default function SavedJobsPage() {
             <button
               disabled={page === pagination.totalPages}
               onClick={() => setPage(page + 1)}
-              className="px-5 py-2 bg-white border border-gray-300 rounded-lg shadow hover:bg-gray-100 disabled:opacity-50"
+              className="px-5 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg shadow hover:bg-gray-100 disabled:opacity-50 cursor-pointer"
             >
               Next
             </button>

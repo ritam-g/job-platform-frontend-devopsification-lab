@@ -34,12 +34,11 @@ export default function ActiveJobs() {
         <ul className="space-y-3">
           {jobs.map((job: any) => (
             <li key={job.id} className="border-b last:border-b-0 pb-2">
-              <Link
-                className="hover:underline text-gray-800"
-                href={`/recruiter/jobs/${job.id}`}
+              <p
+                className="text-gray-800"
               >
-                • {job.title} — {job.totalApplicants} applicants
-              </Link>
+                • {job.title} 
+              </p>
             </li>
           ))}
         </ul>

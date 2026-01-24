@@ -102,7 +102,7 @@ export default function CandidateApplicationsPage() {
               <button
                 key={f}
                 onClick={() => setFilter(f)}
-                className={`px-4 py-2 rounded-full text-sm capitalize border transition ${
+                className={`px-4 py-2 rounded-full text-sm capitalize border transition cursor-pointer ${
                   filter === f
                     ? "bg-indigo-600 text-white border-indigo-600"
                     : "border-gray-300 text-gray-700"
@@ -161,9 +161,9 @@ export default function CandidateApplicationsPage() {
                       {app.job && (
                         <button
                           onClick={() =>
-                            router.push(`/candidate/jobs/${app.job?.id}`)
+                            router.push(`/jobs/${app.job?.id}`)
                           }
-                          className="px-3 py-1 text-xs rounded-md border bg-indigo-50 text-indigo-600 hover:bg-indigo-100"
+                          className="px-3 py-1 text-xs rounded-md border bg-indigo-50 text-indigo-600 hover:bg-indigo-100 cursor-pointer"
                         >
                           View Job
                         </button>

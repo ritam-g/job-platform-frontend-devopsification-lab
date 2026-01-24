@@ -16,7 +16,6 @@ import { useAppDispatch } from "@/redux/hooks";
 export default function RecruiterDashboard() {
   const dispatch = useAppDispatch();
   const user = useSelector((state: RootState) => state.auth.user);
-  const [applicantsCount, setApplicantsCount] = useState<number>()
 
   const [loading, setLoading] = useState(true);
 
@@ -27,10 +26,6 @@ export default function RecruiterDashboard() {
 
     async function load() {
       try {
-        const appResposne = await apiFetch(`application/recruiter/total-applicants`, { method: "GET" });
-        const applicantsData = await appResposne.json();
-        setApplicantsCount(applicantsData?.count || 0);
-
         const interviewResponse = await apiFetch(`interview/recruiter/upcoming/count`, { method: "GET" });
         const interviewData = await interviewResponse.json();
         const interviewCount = interviewData?.count || 0;
@@ -75,9 +70,7 @@ export default function RecruiterDashboard() {
 
           {/* RIGHT SECTION */}
           <div>
-            <RecruiterStatsGrid 
-             applicants={applicantsCount ? applicantsCount : 0} 
-            />
+            <RecruiterStatsGrid />
           </div>
         </div>
       </main>
