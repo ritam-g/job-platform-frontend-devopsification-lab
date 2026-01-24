@@ -36,16 +36,15 @@ export default function UpcomingInterviews() {
           {interviews.map((interview: any) => (
             <li
               key={interview.id}
-              className="border-b last:border-b-0 pb-2 text-gray-800"
+              className="border-b last:border-b-0 pb-2"
             >
-              <Link
-                className="hover:underline"
-                href={`/recruiter/interviews/${interview.id}`}
+              <p
+                className="text-gray-800"
               >
                 • Interview with {interview.candidateName} —{" "}
                 {interview.jobTitle} on{" "}
                 {new Date(interview.date).toLocaleString()}
-              </Link>
+              </p>
             </li>
           ))}
         </ul>

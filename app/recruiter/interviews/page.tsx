@@ -34,9 +34,23 @@ type Interview = {
   } | null;
 };
 
+const TABS = [
+  { label: "Scheduled", value: "scheduled" },
+  { label: "Completed", value: "completed" },
+  { label: "Cancelled", value: "cancelled" },
+];
+
 export default function RecruiterInterviewsPage() {
   const router = useRouter();
-  const recruiterId = useSelector((state: RootState) => state.auth.user?.id);
+  const recruiterId = useSelector((state: RootState) => state.auth.user?._id);
+
+  const [activeTab, setActiveTab] = useState("scheduled");
+
+  const [counts, setCounts] = useState({
+    scheduled: 0,
+    completed: 0,
+    cancelled: 0,
+  });
 
   const [interviews, setInterviews] = useState<Interview[]>([]);
   const [loading, setLoading] = useState(true);
@@ -46,11 +60,12 @@ export default function RecruiterInterviewsPage() {
     currentPage: 1,
   });
 
-  const fetchInterviews = async () => {
+  const fetchInterviews = async (status = activeTab, pageNumber = page) => {
     try {
       setLoading(true);
+
       const res = await apiFetch(
-        `/interview/recruiter/${recruiterId}?page=${page}&limit=6`,
+        `interview/recruiter/${recruiterId}?status=${status}&page=${pageNumber}&limit=6`,
         { method: "GET" }
       );
 
@@ -58,6 +73,10 @@ export default function RecruiterInterviewsPage() {
 
       setInterviews(data.interviews || []);
       setPagination(data.pagination);
+
+      if (data.counts) {
+        setCounts(data.counts);
+      }
     } catch (error) {
       console.error("Failed to fetch interviews", error);
       setInterviews([]);
@@ -67,8 +86,11 @@ export default function RecruiterInterviewsPage() {
   };
 
   useEffect(() => {
-    if (recruiterId) fetchInterviews();
-  }, [page, recruiterId]);
+    if (!recruiterId) return;
+
+    setPage(1);
+    fetchInterviews(activeTab, 1);
+  }, [activeTab, recruiterId]);
 
   const statusBadge = (status: string) => {
     switch (status) {
@@ -83,201 +105,225 @@ export default function RecruiterInterviewsPage() {
     }
   };
 
-  const updateInterviewStatus = async (
-    interviewId: number,
-    status: "completed" | "cancelled"
-  ) => {
-    try {
-      await apiFetch(`/interview/${interviewId}/status`, {
-        method: "PATCH",
-        body: JSON.stringify({ status }),
-      });
+  const updateInterviewStatus = async ( interviewId: number, status: "completed" | "cancelled" ) => {
+      try {
+        await apiFetch(`interview/${interviewId}/status`, {
+          method: "PUT",
+          body: JSON.stringify({ status }),
+        });
 
-      // Optimistic UI update
-      setInterviews((prev) =>
-        prev.map((i) => (i.id === interviewId ? { ...i, status } : i))
-      );
-    } catch (err) {
-      alert("Failed to update interview status");
-    }
+        setInterviews((prev) => prev.filter((i) => i.id !== interviewId));
+
+        setCounts((prev) => ({
+          ...prev,
+          scheduled: Math.max(0, prev.scheduled - 1),
+          [status]: prev[status] + 1,
+        }));
+      } catch {
+        alert("Failed to update interview status");
+      }
   };
+
 
   const handleReschedule = (interview: Interview) => {
     router.push(
-      `/recruiter/interviews/schedule?candidateId=${interview.candidateId}&jobId=${interview.jobId}&applicationId=${interview.applicationId}`
+      `/recruiter/interview/schedule?candidateId=${interview.candidateId}&jobId=${interview.jobId}&applicationId=${interview.applicationId}`
     );
   };
 
   return (
     <ProtectedPage allowedRoles={["recruiter"]}>
-      <div className="max-w-5xl mx-auto mt-8 p-4">
-        <h1 className="text-2xl font-semibold mb-6">My Interviews</h1>
+      <main className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
+        <div className="max-w-4xl mx-auto">
+          <h1 className="text-3xl font-extrabold text-indigo-700 mb-6">
+            My Interviews
+          </h1>
 
-        {/* Loading */}
-        {loading ? (
-          <div className="text-center py-10">Loading interviews...</div>
-        ) : interviews.length === 0 ? (
-          <div className="text-center py-10 text-gray-500">
-            No interviews scheduled yet.
+          {/* TABS */}
+          <div className="flex gap-3 mb-8 flex-wrap">
+            {TABS.map((tab) => (
+              <button
+                key={tab.value}
+                onClick={() => setActiveTab(tab.value)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${
+                  activeTab === tab.value
+                    ? "bg-indigo-600 text-white shadow"
+                    : "bg-white border border-gray-300 text-gray-700 hover:bg-gray-100"
+                }`}
+              >
+                {tab.label} ({counts[tab.value as keyof typeof counts] || 0})
+              </button>
+            ))}
           </div>
-        ) : (
-          <div className="space-y-5">
-            {interviews.map((i) => {
-              const profile = i.candidate?.profile;
-              const fullName = profile
-                ? `${profile.firstName} ${profile.lastName}`
-                : "Unknown Candidate";
 
-              return (
-                <div
-                  key={i.id}
-                  className="p-5 border rounded-xl shadow-sm bg-white"
-                >
-                  {/* HEADER */}
-                  <div className="flex flex-col sm:flex-row justify-between gap-4">
-                    {/* LEFT */}
-                    <div className="flex-1">
-                      <h2 className="text-lg font-semibold text-indigo-700">
-                        {fullName}
-                      </h2>
+          {/* CONTENT */}
+          {loading ? (
+            <div className="text-center py-10 text-xl text-gray-600">
+              Loading interviews…
+            </div>
+          ) : interviews.length === 0 ? (
+            <p className="text-center py-10 text-gray-500 text-lg">
+              No interviews scheduled yet.
+            </p>
+          ) : (
+            <>
+              <div className="flex flex-col gap-6">
+                {interviews.map((i) => {
+                  const profile = i.candidate?.profile;
+                  const fullName = profile
+                    ? `${profile.firstName} ${profile.lastName}`
+                    : "Unknown Candidate";
 
-                      <p className="text-sm text-gray-600">
-                        {i.job?.title} @ {i.job?.companyName}
-                      </p>
-
-                      {i.job?.location && (
-                        <p className="text-sm text-gray-500">
-                          {i.job.location}
-                        </p>
-                      )}
-
-                      <div className="mt-2 text-sm">
-                        <span className="font-medium">Interview:</span>{" "}
-                        {new Date(i.scheduledAt).toLocaleString()}
-                      </div>
-
-                      <div className="text-sm">
-                        <span className="font-medium">Duration:</span>{" "}
-                        {i.durationMinutes} mins
-                      </div>
-
-                      {i.notes && (
-                        <p className="mt-2 text-sm text-gray-600">
-                          <span className="font-medium">Notes:</span> {i.notes}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* RIGHT */}
-                    <div className="flex flex-col items-end gap-3">
-                      <span
-                        className={`px-3 py-1 rounded-full text-xs font-medium ${statusBadge(
-                          i.status
-                        )}`}
-                      >
-                        {i.status}
-                      </span>
-
-                      {/* Meeting */}
-                      {i.meetingLink && (
-                        <a
-                          href={i.meetingLink}
-                          target="_blank"
-                          className="text-blue-600 text-sm flex items-center gap-1 underline"
-                        >
-                          Join Meeting <FiExternalLink size={14} />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* ACTIONS */}
-                  <div className="flex flex-wrap gap-2 mt-4">
-                    {/* Resume */}
-                    {profile?.resumeUrl && (
-                      <a
-                        href={profile.resumeUrl}
-                        target="_blank"
-                        className="px-3 py-1 text-xs rounded-md border bg-indigo-50 text-indigo-600 hover:bg-indigo-100 flex items-center gap-1"
-                      >
-                        Resume <FiExternalLink size={14} />
-                      </a>
-                    )}
-
-                    {/* View Profile */}
-                    <button
-                      onClick={() =>
-                        router.push(`/recruiter/candidates/${i.candidateId}`)
-                      }
-                      className="px-3 py-1 text-xs rounded-md border bg-gray-100 hover:bg-gray-200"
+                  return (
+                    <div
+                      key={i.id}
+                      className="p-5 border rounded-xl shadow bg-white"
                     >
-                      View Profile
-                    </button>
+                      {/* HEADER */}
+                      <div className="flex flex-col sm:flex-row justify-between gap-4">
+                        <div>
+                          <h2 className="text-lg font-semibold text-indigo-700">
+                            {fullName}
+                          </h2>
 
-                    {/* === INTERVIEW ACTIONS (ONLY IF SCHEDULED) === */}
-                    {i.status === "scheduled" && (
-                      <>
-                        {/* Mark Completed */}
-                        <button
-                          onClick={() =>
-                            updateInterviewStatus(i.id, "completed")
-                          }
-                          className="px-3 py-1 text-xs bg-green-100 text-green-700 rounded hover:bg-green-200"
-                        >
-                          Mark Completed
-                        </button>
+                          <p className="text-sm text-gray-700">
+                            {i.job?.title} @ {i.job?.companyName}
+                          </p>
 
-                        {/* Cancel */}
-                        <button
-                          onClick={() =>
-                            updateInterviewStatus(i.id, "cancelled")
-                          }
-                          className="px-3 py-1 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200"
-                        >
-                          Cancel
-                        </button>
+                          {i.job?.location && (
+                            <p className="text-sm text-gray-700">
+                              {i.job.location}
+                            </p>
+                          )}
 
-                        {/* Reschedule */}
-                        <button
-                          onClick={() => handleReschedule(i)}
-                          className="px-3 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200"
-                        >
-                          Reschedule
-                        </button>
-                      </>
-                    )}
-                  </div>
+                          <div className="mt-3 flex items-center justify-between">
+                            <div className="text-sm text-gray-700">
+                              <span className="font-medium">Interview:</span>{" "}
+                              {new Date(i.scheduledAt).toLocaleString()}
+                            </div>
+                          </div>
+
+                          <div className="mt-1 text-sm text-gray-700">
+                            <span
+                              className={`px-3 py-1 rounded-full text-xs font-semibold capitalize ${statusBadge(
+                                i.status
+                              )}`}
+                            >
+                              {i.status}
+                            </span>
+                          </div>
+
+                          <div className="mt-1 text-sm text-gray-700">
+                            <span className="font-medium">Duration:</span>{" "}
+                            {i.durationMinutes} mins
+                          </div>
+
+                          {i.notes && (
+                            <p className="mt-2 text-sm text-gray-700">
+                              <span className="font-medium">Notes:</span>{" "}
+                              {i.notes}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex flex-col items-end gap-3">
+                          <button
+                            onClick={() =>
+                              router.push(
+                                `/recruiter/candidates/${i.candidateId}`
+                              )
+                            }
+                            className="px-4 py-2 text-sm rounded-lg border bg-gray-100 text-gray-800 hover:bg-gray-200 cursor-pointer"
+                          >
+                            View Profile
+                          </button>
+
+                          {i.meetingLink && (
+                            <a
+                              href={i.meetingLink}
+                              target="_blank"
+                              className="text-indigo-600 text-sm flex items-center gap-1 underline cursor-pointer"
+                            >
+                              Join Meeting <FiExternalLink size={14} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* ACTIONS */}
+                      <div className="flex flex-wrap gap-2 mt-4">
+                        {profile?.resumeUrl && (
+                          <a
+                            href={profile.resumeUrl}
+                            target="_blank"
+                            className="px-4 py-2 text-sm rounded-lg cursor-pointer border bg-indigo-50 text-indigo-600 hover:bg-indigo-100 cursor-pointer flex items-center gap-1"
+                          >
+                            Resume <FiExternalLink size={14} />
+                          </a>
+                        )}
+
+                        {i.status === "scheduled" && (
+                          <>
+                            <button
+                              onClick={() =>
+                                updateInterviewStatus(i.id, "completed")
+                              }
+                              className="px-4 py-2 text-sm rounded-lg bg-green-100 text-green-700 hover:bg-green-200 cursor-pointer"
+                            >
+                              Mark Completed
+                            </button>
+
+                            <button
+                              onClick={() =>
+                                updateInterviewStatus(i.id, "cancelled")
+                              }
+                              className="px-4 py-2 text-sm rounded-lg bg-red-100 text-red-700 hover:bg-red-200 cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+
+                            <button
+                              onClick={() => handleReschedule(i)}
+                              className="px-4 py-2 text-sm rounded-lg bg-blue-100 text-blue-700 hover:bg-blue-200 cursor-pointer"
+                            >
+                              Reschedule
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* PAGINATION */}
+              {pagination.totalPages > 1 && (
+                <div className="flex justify-center gap-4 mt-8">
+                  <button
+                    disabled={page === 1}
+                    onClick={() => setPage((p) => p - 1)}
+                    className="px-4 py-2 rounded-lg border bg-white disabled:opacity-50 cursor-pointer"
+                  >
+                    <FiArrowLeft />
+                  </button>
+
+                  <span className="px-4 py-2 text-sm text-gray-600">
+                    Page {pagination.currentPage} of {pagination.totalPages}
+                  </span>
+
+                  <button
+                    disabled={page === pagination.totalPages}
+                    onClick={() => setPage((p) => p + 1)}
+                    className="px-4 py-2 rounded-lg border bg-white disabled:opacity-50 cursor-pointer"
+                  >
+                    <FiArrowRight />
+                  </button>
                 </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* PAGINATION */}
-        {pagination.totalPages > 1 && (
-          <div className="flex items-center justify-center gap-4 mt-8">
-            <button
-              disabled={page === 1}
-              onClick={() => setPage((p) => p - 1)}
-              className="px-3 py-2 border rounded disabled:opacity-40"
-            >
-              <FiArrowLeft />
-            </button>
-
-            <span className="text-sm">
-              Page {pagination.currentPage} of {pagination.totalPages}
-            </span>
-
-            <button
-              disabled={page === pagination.totalPages}
-              onClick={() => setPage((p) => p + 1)}
-              className="px-3 py-2 border rounded disabled:opacity-40"
-            >
-              <FiArrowRight />
-            </button>
-          </div>
-        )}
-      </div>
+              )}
+            </>
+          )}
+        </div>
+      </main>
     </ProtectedPage>
   );
 }

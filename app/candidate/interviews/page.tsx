@@ -11,12 +11,9 @@ import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 type Interview = {
   id: number;
   jobId: number;
-  candidateId: number;
-  recruiterId: number;
   date: string;
   time: string;
   duration: number;
-  mode: string;
   meetingLink?: string;
   status: "scheduled" | "completed" | "cancelled";
   job: {
@@ -35,9 +32,7 @@ const TABS = ["scheduled", "completed", "cancelled"];
 export default function CandidateInterviewsPage() {
   const user = useSelector((state: RootState) => state.auth.user);
   const [interviews, setInterviews] = useState<Interview[]>([]);
-  const [filtered, setFiltered] = useState<Interview[]>([]);
   const [activeTab, setActiveTab] = useState("scheduled");
-
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
@@ -52,28 +47,23 @@ export default function CandidateInterviewsPage() {
     try {
       setLoading(true);
       const res = await apiFetch(
-        `/interview/candidate/${user?.id}?status=${activeTab}&page=${page}&limit=6`,
-        { method: "GET" }
+        `interview/candidate/${user?._id}?status=${activeTab}&page=${page}&limit=6`,
+        { method: "GET" },
       );
       const data = await res.json();
-
       setInterviews(data.interviews);
       setPagination(data.pagination);
-      setLoading(false);
-    } catch (err) {
+    } catch {
       setInterviews([]);
+    } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
+    if (!user?._id) return;
     fetchInterviews();
-  }, [page, activeTab]);
-
-  // FILTERING
-  useEffect(() => {
-    setFiltered(interviews);
-  }, [interviews]);
+  }, [page, activeTab, user?._id]);
 
   const statusBadge = (status: string) => {
     switch (status) {
@@ -90,139 +80,136 @@ export default function CandidateInterviewsPage() {
 
   return (
     <ProtectedPage allowedRoles={["candidate"]}>
-      <div className="max-w-4xl mx-auto mt-8 p-4">
-        {/* PAGE TITLE */}
-        <h1 className="text-2xl font-semibold mb-6">My Interviews</h1>
+      <main className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
+        <div className="max-w-4xl mx-auto">
+          {/* PAGE TITLE */}
+          <h1 className="text-3xl font-extrabold text-indigo-700 mb-8">
+            My Interviews
+          </h1>
 
-        {/* TABS */}
-        <div className="flex gap-3 mb-6 overflow-x-auto">
-          {TABS.map((tab) => (
-            <button
-              key={tab}
-              onClick={() => {
-                setActiveTab(tab);
-                setPage(1);
-              }}
-              className={`px-4 py-2 rounded-full text-sm capitalize border transition ${
-                activeTab === tab
-                  ? "bg-blue-600 text-white border-blue-600"
-                  : "border-gray-300"
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-
-        {/* LOADING */}
-        {loading ? (
-          <div className="text-center py-10">Loading...</div>
-        ) : filtered.length === 0 ? (
-          <div className="text-center py-10 text-gray-500">
-            No {activeTab} interviews found.
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {filtered.map((i) => (
-              <div
-                key={i.id}
-                className="p-4 border rounded-xl shadow-sm bg-white"
+          {/* TABS */}
+          <div className="flex gap-3 mb-6 overflow-x-auto">
+            {TABS.map((tab) => (
+              <button
+                key={tab}
+                onClick={() => {
+                  setActiveTab(tab);
+                  setPage(1);
+                }}
+                className={`px-4 py-2 rounded-full text-sm capitalize border transition cursor-pointer ${
+                  activeTab === tab
+                    ? "bg-indigo-600 text-white border-indigo-600"
+                    : "border-gray-300 text-gray-700 hover:bg-indigo-50"
+                }`}
               >
-                <div className="flex justify-between">
-                  {/* LEFT SECTION */}
-                  <div>
-                    <h2 className="text-lg font-semibold">
-                      {i.job?.title ?? "Job Removed"}
-                    </h2>
-                    <p className="text-sm text-gray-600">
-                      {i.job?.companyName ?? "Unknown Company"}
-                    </p>
-
-                    {i.job?.location && (
-                      <p className="text-sm text-gray-500">{i.job.location}</p>
-                    )}
-
-                    <p className="mt-2 text-sm">
-                      <span className="font-medium">Date:</span>{" "}
-                      {new Date(i.date).toLocaleDateString()}
-                    </p>
-
-                    <p className="text-sm">
-                      <span className="font-medium">Time:</span> {i.time}
-                    </p>
-
-                    {i.recruiter && (
-                      <p className="text-sm mt-1 text-gray-600">
-                        Recruiter: {i.recruiter.name} ({i.recruiter.email})
-                      </p>
-                    )}
-
-                    {/* VIEW JOB BUTTON */}
-                    {i.job && (
-                      <button
-                        onClick={() =>
-                          router.push(`/candidate/jobs/${i.jobId}`)
-                        }
-                        className="mt-3 px-3 py-1 text-xs rounded-md border bg-blue-50 text-blue-600 hover:bg-blue-100"
-                      >
-                        View Job Details →
-                      </button>
-                    )}
-                  </div>
-
-                  {/* RIGHT SECTION */}
-                  <div className="flex flex-col items-end justify-between gap-2">
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-medium ${statusBadge(
-                        i.status
-                      )}`}
-                    >
-                      {i.status}
-                    </span>
-
-                    {/* MEETING LINK */}
-                    {i.meetingLink && (
-                      <a
-                        href={i.meetingLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-blue-600 text-sm underline"
-                      >
-                        Join Meeting →
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
+                {tab}
+              </button>
             ))}
           </div>
-        )}
 
-        {/* PAGINATION */}
-        {pagination.totalPages > 1 && (
-          <div className="flex items-center justify-center gap-4 mt-8">
-            <button
-              disabled={page === 1}
-              onClick={() => setPage((p) => p - 1)}
-              className="px-3 py-2 border rounded disabled:opacity-40"
-            >
-              <FiArrowLeft />
-            </button>
+          {/* CONTENT */}
+          {loading ? (
+            <div className="text-center py-10 text-xl text-gray-600">
+              Loading interviews…
+            </div>
+          ) : interviews.length === 0 ? (
+            <div className="text-center py-10 text-gray-500 text-lg">
+              No {activeTab} interviews found.
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {interviews.map((i) => (
+                <div
+                  key={i.id}
+                  className="p-6 border border-gray-200 rounded-xl shadow-md bg-white transition hover:shadow-lg"
+                >
+                  <div className="flex justify-between">
+                    {/* LEFT */}
+                    <div>
+                      <h2 className="text-lg font-semibold text-indigo-700">
+                        {i.job?.title ?? "Job Removed"}
+                      </h2>
+                      <p className="text-sm text-gray-600">
+                        {i.job?.companyName ?? "Unknown Company"}
+                      </p>
 
-            <span>
-              Page {pagination.currentPage} of {pagination.totalPages}
-            </span>
+                      {i.job?.location && (
+                        <p className="text-sm text-gray-500">
+                          {i.job.location}
+                        </p>
+                      )}
 
-            <button
-              disabled={page === pagination.totalPages}
-              onClick={() => setPage((p) => p + 1)}
-              className="px-3 py-2 border rounded disabled:opacity-40"
-            >
-              <FiArrowRight />
-            </button>
-          </div>
-        )}
-      </div>
+                      <p className="text-xs mt-2 text-gray-400">
+                        Interview on {new Date(i.date).toLocaleDateString()} •{" "}
+                        {i.time} • {i.duration} mins
+                      </p>
+
+                      {/* VIEW JOB */}
+                      {i.job && (
+                        <button
+                          onClick={() =>
+                            router.push(`/jobs/${i.jobId}`)
+                          }
+                          className="mt-4 px-4 py-2 text-sm rounded-md border bg-indigo-50 text-indigo-600 hover:bg-indigo-100 cursor-pointer"
+                        >
+                          View Job Details
+                        </button>
+                      )}
+                    </div>
+
+                    {/* RIGHT */}
+                    <div className="flex flex-col items-end justify-between gap-3">
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-medium ${statusBadge(
+                          i.status,
+                        )}`}
+                      >
+                        {i.status}
+                      </span>
+
+                      {i.meetingLink && (
+                        <a
+                          href={i.meetingLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-indigo-600 text-sm underline cursor-pointer"
+                        >
+                          Join Meeting →
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* PAGINATION */}
+          {pagination.totalPages > 1 && (
+            <div className="flex items-center justify-center gap-4 mt-8">
+              <button
+                disabled={page === 1}
+                onClick={() => setPage((p) => p - 1)}
+                className="px-3 py-2 border rounded disabled:opacity-40 cursor-pointer"
+              >
+                <FiArrowLeft />
+              </button>
+
+              <span className="text-gray-700">
+                Page {pagination.currentPage} of {pagination.totalPages}
+              </span>
+
+              <button
+                disabled={page === pagination.totalPages}
+                onClick={() => setPage((p) => p + 1)}
+                className="px-3 py-2 border rounded disabled:opacity-40 cursor-pointer"
+              >
+                <FiArrowRight />
+              </button>
+            </div>
+          )}
+        </div>
+      </main>
     </ProtectedPage>
   );
 }
