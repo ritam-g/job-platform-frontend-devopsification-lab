@@ -3,6 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Providers from "@/redux/Provider";
 import NavbarWrapper from "@/components/NavbarWrapper";
+import SocketProvider from "@/components/SocketProvider";
+import NotificationListener from "@/components/NotificationListener";
+import NotificationBootstrap from "@/components/NotificationBootstrap";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,6 +33,9 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <Providers>
+          <SocketProvider />
+          <NotificationBootstrap />
+          <NotificationListener />
           <NavbarWrapper>{children}</NavbarWrapper>
         </Providers>
       </body>

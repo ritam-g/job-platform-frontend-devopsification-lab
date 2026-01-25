@@ -4,6 +4,7 @@ import { FiUser, FiMessageSquare } from "react-icons/fi";
 import Link from "next/link";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
+import NotificationBell from "./NotificationBell";
 
 export default function Navbar({
   onMessagesClick,
@@ -13,7 +14,7 @@ export default function Navbar({
   onProfileClick?: () => void;
 }) {
   const unreadMessages = useSelector(
-    (state: RootState) => state.chat.unreadCount ?? 0
+    (state: RootState) => state.chat.unreadCount ?? 0,
   );
 
   return (
@@ -28,6 +29,11 @@ export default function Navbar({
 
         {/* Right Section */}
         <div className="flex items-center gap-4">
+          {/* Notifications */}
+          <div className="relative p-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 transition text-indigo-700 shadow-sm cursor-pointer">
+            <NotificationBell />
+          </div>
+
           {/* Messages */}
           <button
             onClick={onMessagesClick}

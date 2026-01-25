@@ -4,6 +4,7 @@ import applicationsReducer from "./slices/applicationsSlice";
 import interviewReducer from "./slices/interviewSlice";
 import jobsReducer from "./slices/jobsSlice";
 import chatReducer from "./slices/chatSlice";
+import notificationReducer from "./slices/notificationSlice";
 
 export const store = configureStore({
     reducer: {
@@ -11,7 +12,8 @@ export const store = configureStore({
         applications: applicationsReducer,
         interview: interviewReducer,
         jobs: jobsReducer,
-        chat: chatReducer
+        chat: chatReducer,
+        notifications: notificationReducer,
     }
 });
 
