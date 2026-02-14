@@ -34,7 +34,7 @@ export default function Navbar({
             <NotificationBell />
           </div>
 
-          {/* Messages */}
+          {/* Messages
           <button
             onClick={onMessagesClick}
             className="relative p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 transition shadow-sm cursor-pointer"
@@ -46,7 +46,7 @@ export default function Navbar({
                 {unreadMessages}
               </span>
             )}
-          </button>
+          </button>*/}
 
           {/* Profile */}
           <button

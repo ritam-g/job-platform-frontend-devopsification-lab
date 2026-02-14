@@ -1,27 +1,30 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Navbar from "./Navbar";
 import useAuth from "@/hooks/useAuth";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useEffect } from "react";
 import { apiFetch } from "@/utils/api";
 import { setUnreadCount } from "@/redux/slices/chatSlice";
+import { RootState } from "@/redux/store";
 
 export default function NavbarWrapper({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const router = useRouter();
   const pathname = usePathname();
-  const user = useAuth();
+  const user = useSelector((state: RootState) => state.auth.user);
+  const loggedInUser = useAuth();
 
   const dispatch = useDispatch();
 
   // Pages where navbar must NOT appear
   const hideOnRoutes = ["/", "/login", "/register"];
 
-  const shouldHideNavbar = hideOnRoutes.includes(pathname) || !user;
+  const shouldHideNavbar = hideOnRoutes.includes(pathname) || !loggedInUser;
 
   useEffect(() => {
     async function loadUnread() {
@@ -42,7 +45,18 @@ export default function NavbarWrapper({
   return (
     <>
       {!shouldHideNavbar && (
-        <Navbar onMessagesClick={() => {}} onProfileClick={() => {}} />
+        <Navbar
+          onMessagesClick={() => {}}
+          onProfileClick={() => {
+            if (user?.role === "candidate") {
+              router.push("/candidate/profile");
+            } else if (user?.role === "recruiter") {
+              router.push("/recruiter/profile");
+            } else {
+              router.push("/"); // fallback safety
+            }
+          }}
+        />
       )}
 
       {children}

@@ -11,17 +11,19 @@ import { fetchAppliedJobs } from "@/redux/slices/applicationsSlice";
 import { fetchSavedJobs } from "@/redux/slices/jobsSlice";
 import { RootState } from "@/redux/store";
 import { useAppDispatch } from "@/redux/hooks";
+import ProfileCheckModal from "@/components/ProfileCheckModal";
 
 export default function CandidateDashboard() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const user = useSelector((state: RootState) => state.auth.user);
+  const [showProfileModal, setShowProfileModal] = useState(false);
 
   const appliedJobsCount = useSelector(
-    (state: RootState) => state.applications.applicationsCount
+    (state: RootState) => state.applications.applicationsCount,
   );
   const savedJobsCount = useSelector(
-    (state: RootState) => state.jobs.savedJobsCount
+    (state: RootState) => state.jobs.savedJobsCount,
   );
 
   const [loading, setLoading] = useState(true);
@@ -30,11 +32,25 @@ export default function CandidateDashboard() {
 
   const [jobs, setJobs] = useState([]);
 
+  async function checkProfile() {
+    try {
+      const res = await apiFetch(`user/profile/${user?._id}`, { method: "GET" });
+
+      if (!res.ok) {
+        setShowProfileModal(true);
+      }
+    } catch {
+      setShowProfileModal(true);
+    }
+  }
+
   useEffect(() => {
     if (!user?._id) return;
 
     dispatch(fetchAppliedJobs(user._id));
     dispatch(fetchSavedJobs());
+
+    checkProfile();
 
     async function loadDashboard() {
       try {
@@ -47,9 +63,7 @@ export default function CandidateDashboard() {
         const jobsList = await apiFetch("job?limit=5", { method: "GET" });
         const jobs = await jobsList.json();
 
-        setInterviewsCount(
-          interviews.pagination?.totalItems || 0
-        );
+        setInterviewsCount(interviews.pagination?.totalItems || 0);
         setJobs(jobs.jobs || []);
       } catch (err) {
         console.log(err);
@@ -73,6 +87,8 @@ export default function CandidateDashboard() {
 
   return (
     <ProtectedPage allowedRoles={["candidate"]}>
+      <ProfileCheckModal open={showProfileModal} />
+
       <main className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
         <h1 className="text-4xl font-extrabold text-indigo-700 mb-10">
           Dashboard

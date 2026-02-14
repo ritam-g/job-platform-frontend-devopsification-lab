@@ -3,13 +3,14 @@ import { redirect } from "next/navigation";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
-export async function apiFetch(endpoint: string, options: RequestInit) {
+export async function apiFetch(endpoint: string, options: RequestInit = {}) {
+  const isFormData = options.body instanceof FormData;
 
   const config: RequestInit = {
     ...options,
     credentials: "include",
     headers: {
-      "Content-Type": "application/json",
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
       ...(options.headers || {}),
     },
   };
@@ -28,7 +29,6 @@ export async function apiFetch(endpoint: string, options: RequestInit) {
       if (typeof window !== "undefined") {
         window.location.href = "/login";
       } else {
-        // On server, redirect (if possible)
         redirect("/login");
       }
       throw new Error("Unauthorized");
