@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { apiFetch } from "@/utils/api";
 import { FiSearch } from "react-icons/fi";
 import { useRouter, useSearchParams } from "next/navigation";
 import ProtectedPage from "@/components/ProtectedPage";
 
-export default function JobsPage() {
+function JobsPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -16,11 +16,11 @@ export default function JobsPage() {
   const [remote, setRemote] = useState(searchParams.get("remote") || "");
 
   const [searchInput, setSearchInput] = useState(
-    searchParams.get("search") || ""
+    searchParams.get("search") || "",
   );
 
   const [locationInput, setLocationInput] = useState(
-    searchParams.get("location") || ""
+    searchParams.get("location") || "",
   );
 
   const [location, setLocation] = useState(searchParams.get("location") || "");
@@ -222,5 +222,19 @@ export default function JobsPage() {
         )}
       </main>
     </ProtectedPage>
+  );
+}
+
+export default function JobsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8 flex items-center justify-center">
+          <p className="text-gray-600 text-lg">Loading jobs...</p>
+        </div>
+      }
+    >
+      <JobsPageContent />
+    </Suspense>
   );
 }

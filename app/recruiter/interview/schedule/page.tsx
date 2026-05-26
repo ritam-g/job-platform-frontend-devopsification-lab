@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import ProtectedPage from "@/components/ProtectedPage";
 import { apiFetch } from "@/utils/api";
 
-export default function ScheduleInterviewPage() {
+function ScheduleInterviewPageContent() {
   const params = useSearchParams();
   const router = useRouter();
 
@@ -156,5 +156,19 @@ export default function ScheduleInterviewPage() {
         </div>
       </main>
     </ProtectedPage>
+  );
+}
+
+export default function ScheduleInterviewPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8 flex items-center justify-center">
+          <p className="text-gray-600 text-lg">Loading...</p>
+        </div>
+      }
+    >
+      <ScheduleInterviewPageContent />
+    </Suspense>
   );
 }

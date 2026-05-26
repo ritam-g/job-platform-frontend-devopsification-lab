@@ -9,7 +9,7 @@ module.exports = {
       autorestart: true,
       watch: false,
       env: {
-        NODE_ENV: "production",
+        NODE_ENV: "development",
         PORT: 3000
       }
     }
