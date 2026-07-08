@@ -16,7 +16,7 @@ export default function GoogleSuccessPage() {
       try {
         // Fetch authenticated user using cookies
         const res = await fetch(
-          "http://localhost:5014/api/auth/getCurrentUser",
+          "/api/auth/getCurrentUser",
           {
             method: "GET",
             credentials: "include", // important

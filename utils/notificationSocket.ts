@@ -5,7 +5,7 @@ let socket: Socket | null = null;
 export const connectNotificationSocket = () => {
   if (socket) return socket;
 
-  socket = io(process.env.NEXT_PUBLIC_NOTIFICATION_SOCKET_URL!, {
+  socket = io({
     /*auth: {
       token,
     },*/

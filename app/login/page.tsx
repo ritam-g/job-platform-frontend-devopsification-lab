@@ -87,7 +87,7 @@ export default function LoginPage() {
   };
 
   const handleGoogleLogin = () => {
-    window.location.href = "http://localhost:5014/api/auth/google";
+    window.location.href = "/api/auth/google";
   };
 
   return (

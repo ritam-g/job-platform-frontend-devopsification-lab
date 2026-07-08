@@ -19,7 +19,7 @@ export default function useAuth() {
 
       try {
         const response = await fetch(
-          "http://localhost:5000/api/user/current-user",
+          "/api/user/current-user",
           {
             credentials: "include",
           }
