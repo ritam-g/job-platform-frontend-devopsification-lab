@@ -3,13 +3,13 @@
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { addNotification } from "@/redux/slices/notificationSlice";
-import { getNotificationSocket } from "@/utils/notificationSocket";
+import { getSocket } from "@/utils/socket";
 
 export default function NotificationListener() {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    const socket = getNotificationSocket();
+    const socket = getSocket();
     if (!socket) return;
 
     socket.on("newNotification", (notification) => {

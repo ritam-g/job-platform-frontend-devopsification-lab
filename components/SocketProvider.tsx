@@ -1,17 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import {
-  connectNotificationSocket,
-  disconnectNotificationSocket,
-} from "@/utils/notificationSocket";
+import { initSocket, disconnectSocket } from "@/utils/socket";
 
 export default function SocketProvider() {
   useEffect(() => {
-    connectNotificationSocket();
+    initSocket();
 
     return () => {
-      disconnectNotificationSocket();
+      disconnectSocket();
     };
   }, []);
 

@@ -6,6 +6,7 @@ import NavbarWrapper from "@/components/NavbarWrapper";
 import SocketProvider from "@/components/SocketProvider";
 import NotificationListener from "@/components/NotificationListener";
 import NotificationBootstrap from "@/components/NotificationBootstrap";
+import ChatListener from "@/components/ChatListener";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,6 +37,7 @@ export default function RootLayout({
           <SocketProvider />
           <NotificationBootstrap />
           <NotificationListener />
+          <ChatListener />
           <NavbarWrapper>{children}</NavbarWrapper>
         </Providers>
       </body>
