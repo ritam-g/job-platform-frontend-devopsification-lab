@@ -1,0 +1,10 @@
+{
+  "description": "Background image for the auth pages left panel",
+  "url": "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1400&q=85",
+  "photographer": "Scott Graham",
+  "photographer_url": "https://unsplash.com/@homajob",
+  "source": "Unsplash",
+  "source_url": "https://unsplash.com/photos/oampHelPpoE",
+  "license": "Unsplash License — free to use for commercial and personal projects",
+  "notes": "Used as CSS background-image on the left decorative panel of /login and /register. Loaded remotely — no local file needed. Overlay: linear-gradient(160deg, rgba(15,12,40,0.85) 0%, rgba(55,45,160,0.72) 55%, rgba(15,12,40,0.90) 100%)."
+}
